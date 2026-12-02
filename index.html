@@ -51,9 +51,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "DM Sans",
 .zday{margin:.3em 0 0;opacity:.7;font-size:.85em}
 .zc h2{font:400 1.45em/1.15 "Permanent Marker",Georgia,serif;margin:.2em 0 .5em}
 .zmsg{margin:0;white-space:pre-line;font-size:1em}
-.zvid{display:block;width:100%;max-width:100%;margin:.6em auto 0;border:2px solid #1d2540;border-radius:8px;background:#000;aspect-ratio:16/9}
+.zvid{display:block;width:auto;height:auto;max-width:100%;max-height:var(--zvh,40vh);margin:.6em auto 0;border:2px solid #1d2540;border-radius:8px;background:#000;aspect-ratio:auto 9/16}
+iframe.zvid{width:100%;aspect-ratio:16/9}
 .zc.hasvid .zem{display:none}
 .zc.hasvid .zmsg{margin-top:.6em}
+.zkiss{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1;opacity:1;transition:opacity .35s;pointer-events:none}
+.zoom.full .zkiss{opacity:0;transition-delay:1s}
+.pv{width:100%;height:100%;overflow:hidden;container-type:inline-size;text-align:center;color:#3a2a05}
+.pv i{display:block;width:42cqw;height:75cqw;margin:6cqw auto 0;background:#000;border:.8cqw solid #1d2540;border-radius:2cqw;box-sizing:border-box}
+.pv p{margin:4cqw 5cqw 0;font-size:6cqw;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.lf{transition:none}}
 </style>
 </head>
@@ -83,7 +89,7 @@ var DOORS=[
   ["☕","hot drink date","Make your favorite warm drink and tell someone what you’re grateful for."],
   ["🎶","playlist day","Add a song that feels like winter to a shared playlist."],
   ["🧦","cozy socks","Today’s task: put on the warmest socks you own."],
-  ["✉️","send a note","Message someone you haven’t spoken to in a while."],
+  ["","","I can’t wait until we’re in person so I can give you real kisses, but this will have to do until then. Keep snuggling your bread ok. And keep sending me lots of photos please I need them to get through finals :)"],
   ["🍪","bake something","Cookies, toast, anything. Warm kitchens count."],
   ["📷","photo memory","Share your favorite photo from this year."],
   ["🕯️","light a candle","Dim the lights for ten quiet minutes."],
@@ -134,6 +140,8 @@ function buildGround(){
   var gd=house.querySelector(".gnd");
   if(gd){gd.style.left=(GS.L/6.3)+"%";gd.style.right="auto";gd.style.width=((GS.R-GS.L)/6.3)+"%"}
 }
+function pv(m){return '<div class="pv"><i></i><p>'+m+'</p></div>'}
+for(var vn in CONFIG.videos)if(CONFIG.videos[vn]&&DOORS[vn-1])DOORS[vn-1][0]=pv(DOORS[vn-1][2]);
 document.title=CONFIG.title;
 try{opened=JSON.parse(localStorage.getItem("advent-opened")||"{}")}catch(e){opened={}}
 function save(){try{localStorage.setItem("advent-opened",JSON.stringify(opened))}catch(e){}}
@@ -167,12 +175,13 @@ function openZoom(n,b){
     zwin.appendChild(c.cloneNode(true));
   });
   if(!b._c){
-    var z=document.createElement("div"),aw=(T.ap[2]-T.ap[0])*Wt,fs=Math.max(11,Math.min(17,aw*.06));
+    var z=document.createElement("div"),aw=(T.ap[2]-T.ap[0])*Wt,ah=(T.ap[3]-T.ap[1])*Ht,fs=Math.max(11,Math.min(17,aw*.06));
     z.className="zin";
-    z.style.cssText="left:"+(T.ap[0]*100)+"%;top:"+(T.ap[1]*100)+"%;width:"+((T.ap[2]-T.ap[0])*100)+"%;height:"+((T.ap[3]-T.ap[1])*100)+"%;font-size:"+fs+"px";
+    z.style.cssText="left:"+(T.ap[0]*100)+"%;top:"+(T.ap[1]*100)+"%;width:"+((T.ap[2]-T.ap[0])*100)+"%;height:"+((T.ap[3]-T.ap[1])*100)+"%;font-size:"+fs+"px;--zvh:"+Math.round(ah*.6)+"px";
     var vh=videoHTML(n);
-    z.innerHTML='<div class="zc"><div class="zem">'+d[0]+'</div><p class="zday">December '+n+'</p><h2>'+d[1]+'</h2>'+vh+'<p class="zmsg">'+d[2]+'</p></div>';
+    z.innerHTML='<div class="zc">'+(vh?'':'<div class="zem">'+d[0]+'</div>')+(vh?'':'<p class="zday">December '+n+'</p>')+(d[1]?'<h2>'+d[1]+'</h2>':'')+vh+'<p class="zmsg">'+d[2]+'</p></div>';
     zwin.appendChild(z);
+    if(vh&&d[0]){var k=document.createElement("div");k.className="zkiss";k.innerHTML=d[0];k.style.cssText="left:"+(T.ap[0]*100)+"%;top:"+(T.ap[1]*100)+"%;width:"+((T.ap[2]-T.ap[0])*100)+"%;height:"+((T.ap[3]-T.ap[1])*100)+"%";zwin.insertBefore(k,z)}
     var zc=z.querySelector(".zc"),vid=z.querySelector("video");
     if(vh)zc.classList.add("hasvid");
     if(vid){
